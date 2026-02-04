@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>LinguaStep</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+ --bg:#f7f8fc;
+ --card:#ffffff;
+ --accent:#6c63ff;
+ --green:#4ade80;
+ --yellow:#facc15;
+ --red:#fb7185;
+ --text:#1e1e1e;
+ --muted:#777;
+}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Segoe UI}
+body{
+ margin:0;
+ background:var(--bg);
+ display:flex;
+ justify-content:center;
+}
+.app{
+ max-width:430px;
+ width:100%;
+ min-height:100vh;
+ padding:16px 16px 100px;
+}
+.hidden{display:none}
+
+/* UI */
+.card{
+ background:var(--card);
+ border-radius:22px;
+ padding:18px;
+ margin-bottom:14px;
+ box-shadow:0 10px 24px rgba(0,0,0,.08);
+}
+h1,h2{margin:0 0 8px}
+.small{color:var(--muted);font-size:14px}
+button{
+ width:100%;
+ padding:14px;
+ border-radius:16px;
+ border:none;
+ font-weight:600;
+ cursor:pointer;
+}
+.primary{background:var(--accent);color:#fff}
+.secondary{background:#eee}
+.option{
+ background:#f1f2f6;
+ padding:14px;
+ border-radius:14px;
+ margin:8px 0;
+}
+.option:hover{background:#e0e7ff}
+
+.word{font-size:26px;font-weight:700}
+img{width:100%;border-radius:16px;margin-top:10px}
+
+/* NAV */
+.nav{
+ position:fixed;
+ bottom:0;
+ left:50%;
+ transform:translateX(-50%);
+ max-width:430px;
+ width:100%;
+ background:#fff;
+ display:flex;
+ justify-content:space-around;
+ padding:12px 0;
+ box-shadow:0 -6px 24px rgba(0,0,0,.1);
+}
+.nav div{text-align:center;font-size:12px;color:#777}
+.nav span{font-size:22px}
+.active{color:#000}
+.badge{
+ background:var(--yellow);
+ padding:4px 8px;
+ border-radius:12px;
+ font-size:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- AUTH -->
+<div id="auth">
+ <h1>LinguaStep</h1>
+ <p class="small">Learn languages every day</p>
+ <input id="email" placeholder="Email">
+ <input id="pass" type="password" placeholder="Password">
+ <button class="primary" onclick="login()">Login / Register</button>
+</div>
+
+<!-- ONBOARD -->
+<div id="onboard" class="hidden">
+ <h2>Choose language</h2>
+ <div class="option" onclick="setLang('en')">🇬🇧 English</div>
+ <div class="option" onclick="setLang('ru')">🇷🇺 Russian</div>
+
+ <h2>Level</h2>
+ <div class="option" onclick="setLevel('A1')">Beginner (A1)</div>
+ <div class="option" onclick="setLevel('A2')">Elementary (A2)</div>
+
+ <h2>Daily goal</h2>
+ <div class="option" onclick="setGoal(5)">5 minutes</div>
+ <div class="option" onclick="setGoal(10)">10 minutes</div>
+
+ <button class="primary" onclick="finishOnboard()">Start learning</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="hidden">
+ <div class="card">
+  <h2>Today</h2>
+  <p>🎯 Goal: <b id="goal"></b> min</p>
+  <p>🔥 Streak: <b id="streak"></b></p>
+  <p>⭐ Level: <b id="level"></b></p>
+ </div>
+
+ <div class="card">
+  <h2>Plan</h2>
+  <p>• Lesson: Food</p>
+  <p>• Repeat: <span class="badge" id="repeatCount">3</span></p>
+ </div>
+
+ <button class="primary" onclick="show('courses')">Continue</button>
+</div>
+
+<!-- COURSES -->
+<div id="courses" class="hidden">
+ <h2>Courses</h2>
+ <div class="card" onclick="openLesson('food')">
+  <h3>🍕 Food</h3>
+  <p class="small">Words, examples, practice</p>
+ </div>
+ <div class="card">
+  <h3>✈ Travel</h3>
+  <p class="small">Coming soon</p>
+ </div>
+</div>
+
+<!-- LESSON -->
+<div id="lesson" class="hidden">
+ <div class="card">
+  <div class="word" id="word"></div>
+  <p id="trans"></p>
+  <p class="small" id="example"></p>
+  <p><b>Rule:</b> <span id="rule"></span></p>
+  <img id="img">
+ </div>
+ <button class="primary" onclick="nextWord()">Next</button>
+ <button class="secondary" onclick="show('exercise')">Practice</button>
+</div>
+
+<!-- EXERCISE -->
+<div id="exercise" class="hidden">
+ <div class="card">
+  <h2>Choose correct translation</h2>
+  <div class="word" id="qWord"></div>
+ </div>
+ <div id="options"></div>
+</div>
+
+<!-- REPEAT -->
+<div id="repeat" class="hidden">
+ <h2>Repeat today</h2>
+ <div id="repeatList"></div>
+</div>
+
+<!-- PROGRESS -->
+<div id="progress" class="hidden">
+ <div class="card">
+  <h2>Statistics</h2>
+  <p>XP: <b id="xp"></b></p>
+  <p>Words learned: <b id="learned"></b></p>
+ </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="hidden">
+ <div class="card">
+  <h2>Settings</h2>
+  <button class="secondary" onclick="enableNotifications()">Enable notifications</button>
+  <button class="secondary" onclick="reset()">Reset progress</button>
+ </div>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div class="nav hidden" id="nav">
+ <div onclick="show('home')" class="active"><span>🏠</span><br>Home</div>
+ <div onclick="show('courses')"><span>📚</span><br>Courses</div>
+ <div onclick="show('repeat')"><span>🔁</span><br>Repeat</div>
+ <div onclick="show('progress')"><span>📊</span><br>Stats</div>
+ <div onclick="show('profile')"><span>👤</span><br>Profile</div>
+</div>
+
+<script>
+let lang,level,goal;
+let xp=+localStorage.xp||0;
+let learned=+localStorage.learned||0;
+let streak=+localStorage.streak||1;
+let i=0;
+
+const lessons={
+ food:[
+  {w:{en:"Apple",ru:"Яблоко"},ex:"I eat an apple",rule:"Noun",img:"https://images.unsplash.com/photo-1567306226416-28f0efdc88ce"},
+  {w:{en:"Bread",ru:"Хлеб"},ex:"Fresh bread",rule:"Noun",img:"https://images.unsplash.com/photo-1549931319-a545dcf3bc73"},
+  {w:{en:"Water",ru:"Вода"},ex:"Drink water",rule:"Noun",img:"https://images.unsplash.com/photo-1502741126161-b048400d6f9e"}
+ ]
+};
+
+if(localStorage.user){
+ show("home");
+ document.getElementById("nav").classList.remove("hidden");
+ update();
+}
+
+function login(){
+ localStorage.user=email.value;
+ show("onboard");
+}
+function setLang(l){lang=l}
+function setLevel(l){level=l}
+function setGoal(g){goal=g;localStorage.goal=g}
+function finishOnboard(){
+ localStorage.lang=lang;
+ show("home");
+ document.getElementById("nav").classList.remove("hidden");
+ update();
+}
+function show(id){
+ ["auth","onboard","home","courses","lesson","exercise","repeat","progress","profile"].forEach(s=>document.getElementById(s).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function openLesson(k){
+ i=0;
+ load(k);
+ show("lesson");
+}
+function load(k){
+ let d=lessons[k][i];
+ word.innerText=d.w[lang];
+ trans.innerText=d.w.en;
+ example.innerText=d.ex;
+ rule.innerText=d.rule;
+ img.src=d.img;
+}
+function nextWord(){
+ xp+=10;learned++;i++;
+ save();update();
+ if(i>=lessons.food.length)show("home");
+ else load("food");
+}
+function enableNotifications(){
+ Notification.requestPermission();
+ setTimeout(()=>new Notification("Time to learn!"),5000);
+}
+function update(){
+ goalEl=goal;
+ document.getElementById("goal").innerText=goal;
+ document.getElementById("xp").innerText=xp;
+ document.getElementById("learned").innerText=learned;
+ document.getElementById("streak").innerText=streak;
+ document.getElementById("level").innerText=Math.floor(xp/100)+1;
+ document.getElementById("repeatCount").innerText=3;
+}
+function save(){
+ localStorage.xp=xp;
+ localStorage.learned=learned;
+ localStorage.streak=streak;
+}
+function reset(){localStorage.clear();location.reload()}
+</script>
+</body>
+</html>
